@@ -5,12 +5,12 @@ portrait: ../../assets/about/portrait.jpg
 portraitAlt: A placeholder illustration of tall arches in plum, rust, and orange.
 ---
 
-Write your artist's bio here, in the first person or the third — whichever feels like you.
+Nicollette Dunn is an aspiring film producer and media creator based in Colorado, studying Immersive Media Practices at the University of Colorado Boulder.
 
-A good bio answers three questions in a few sentences: **What do you make?** **What are you interested in?** **Where are you, and who have you worked with or shown with?**
+## Focus
 
-You can mention your education, exhibitions, clients, or press. Keep it short enough that a stranger will actually read it.
+Film and television production, visual storytelling, and narrative filmmaking.
 
-## Get in touch
+## Experience
 
-Say what kind of messages you'd like to get — commissions, collaborations, press, studio visits — and where to send them. Your email and links are in the footer of every page; they're set in `src/site.config.ts`.
+Production experience includes Ventana Productions in Washington, D.C., and AV and video production with the Denver Broncos.

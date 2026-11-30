@@ -16,10 +16,10 @@ export const site = {
     "Student at the University of Colorado Boulder for Immersive Media Practices | Aspiring film producer and media creator.",
 
   // Used by search engines and when your link is shared (keep it under ~160 characters)
-  description: "Portfolio of Your Name — selected work in ...",
+  description: "Portfolio of Nicollette Dunn — selected media and production work.",
 
   // Shown in the footer. Delete the line if you'd rather not show an email.
-  email: "you@example.com",
+  email: "",
 
   // Top navigation. Add a page to src/pages/, then add a line here to link to it.
   nav: [
@@ -29,7 +29,7 @@ export const site = {
 
   // Footer links. Add, remove, or rename freely.
   social: [
-    { label: "Instagram", url: "https://instagram.com/" },
-    { label: "Vimeo", url: "https://vimeo.com/" },
-  ],
+    
+    
+  ] as { label: string; url: string }[],
 };

@@ -3,14 +3,14 @@
 import { site } from "../site.config";
 
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path.startsWith(href + "/");
+const isCurrent = (href: string) => path.replace(/\/$/, "") === href || path.startsWith(href + "/");
 ---
 
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="site-name">{site.name}</a>
     <nav aria-label="Main">
-      <ul class="nav-list">
+      <ul class="nav-list"><li><a href="/">Films</a></li>
         {
           site.nav.map((item) => (
             <li>

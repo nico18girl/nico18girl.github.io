@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import { getWork, workUrl, workYear } from '../lib/work';
+const { vertical = false } = Astro.props;
+const works = await getWork();
+const stills = works.flatMap((w,i)=>w.data.gallery.map((g,j)=>({w,i,g,j})));
+---
+<section class:list={['film-browser', {vertical}]} data-film-browser>
+  <div class="film-stage">
+    {works.map((w,i) => <article class="film-preview" data-preview={i} hidden={true}>
+      <div class="film-main">
+        <Image src={w.data.cover} alt={w.data.coverAlt} width={1600} data-frame="0" />
+        {w.data.gallery.map((g,j) => <Image src={g.image} alt={g.alt} width={1600} data-frame={j+1} hidden />)}
+        <div class="frame-controls"><button type="button" data-step="-1" aria-label="Previous image">‹</button><button type="button" data-step="1" aria-label="Next image">›</button></div>
+      </div>
+      <div class="film-caption"><span>{w.data.title} / {workYear(w)}</span><a href={workUrl(w)}>View project ↗</a></div>
+      <div class="frame-strip">
+        {[{image:w.data.cover,alt:w.data.coverAlt},...w.data.gallery].map((g,j) => <button type="button" data-select-frame={j} aria-label={`Show image ${j+1}`} aria-pressed={j===0?'true':'false'}><Image src={g.image} alt={g.alt} width={160} /></button>)}
+      </div>
+    </article>)}
+    <div class="film-empty" data-intro></div>
+  </div>
+  <div class="film-strip" aria-label="Projects">
+    {works.map((w,i) => <button type="button" class="film-choice" data-choice={i} aria-pressed="false"><Image src={w.data.cover} alt={w.data.coverAlt} width={480}/><span>{w.data.title} <small>{workYear(w)}</small></span></button>)}
+  </div>
+{!vertical && <div class="film-strip film-strip-top" aria-label="Film stills">{stills.map(({w,i,g,j})=><button class="film-choice" type="button" data-still={i} data-still-frame={j+1}><Image src={g.image} alt={g.alt} width={480}/><span>{w.data.title}</span></button>)}</div>}
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-film-browser]').forEach(root => {
+    const choices = [...root.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+    const previews = [...root.querySelectorAll<HTMLElement>('[data-preview]')];
+    choices.forEach((choice,i) => choice.addEventListener('click', () => {
+      root.querySelector<HTMLElement>('[data-intro]')!.hidden = true;
+      previews.forEach((p,j) => p.hidden = i !== j);
+      choices.forEach((b,j) => b.setAttribute('aria-pressed',String(i===j)));
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-still]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.still);choices[i]?.click();previews[i]?.querySelector<HTMLButtonElement>(`[data-select-frame="${b.dataset.stillFrame}"]`)?.click();root.classList.add('selected');}));
+    choices.forEach(b=>b.addEventListener('click',()=>root.classList.add('selected')));
+    previews.forEach(p => {
+      const frames = [...p.querySelectorAll<HTMLElement>('[data-frame]')];
+      const thumbs = [...p.querySelectorAll<HTMLButtonElement>('[data-select-frame]')];
+      let current = 0;
+      function show(i:number) { current=(i+frames.length)%frames.length; frames.forEach((f,j)=>f.hidden=j!==current); thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===current))); }
+      thumbs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+      p.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b=>b.addEventListener('click',()=>show(current+Number(b.dataset.step))));
+    });
+  });
+</script>
