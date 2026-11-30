@@ -30,6 +30,7 @@ const work = defineCollection({
       cover: image(), // the main picture (cards, top of the page, share cards)
       coverAlt: z.string(), // describe the picture in a sentence, for screen readers
 
+      previewVideo: z.string().optional(), // MP4 path or URL
       video: z.string().url().optional(), // a Vimeo or YouTube *embed* address (see docs)
 
       gallery: z

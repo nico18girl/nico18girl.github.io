@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { getWork, workUrl, workYear } from '../lib/work';
 const { vertical = false } = Astro.props;
-const works = await getWork();
+const works = (await getWork()).filter(w => /photo/i.test(w.data.category ?? ""));
 const stills = works.flatMap((w,i)=>w.data.gallery.map((g,j)=>({w,i,g,j})));
 ---
 <section class:list={['film-browser', {vertical}]} data-film-browser>
@@ -18,7 +18,7 @@ const stills = works.flatMap((w,i)=>w.data.gallery.map((g,j)=>({w,i,g,j})));
         {[{image:w.data.cover,alt:w.data.coverAlt},...w.data.gallery].map((g,j) => <button type="button" data-select-frame={j} aria-label={`Show image ${j+1}`} aria-pressed={j===0?'true':'false'}><Image src={g.image} alt={g.alt} width={160} /></button>)}
       </div>
     </article>)}
-    <div class="film-empty" data-intro></div>
+    <div class="film-empty" data-intro>{works.length === 0 ? "Photographs coming soon" : ""}</div>
   </div>
   <div class="film-strip" aria-label="Projects">
     {works.map((w,i) => <button type="button" class="film-choice" data-choice={i} aria-pressed="false"><Image src={w.data.cover} alt={w.data.coverAlt} width={480}/><span>{w.data.title} <small>{workYear(w)}</small></span></button>)}

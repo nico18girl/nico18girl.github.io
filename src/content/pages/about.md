@@ -1,6 +1,6 @@
 ---
 title: About
-description: About Your Name — who I am and what I make.
+description: About Nicollette Dunn — who I am and what I make.
 portrait: ../../assets/about/portrait.jpg
 portraitAlt: A placeholder illustration of tall arches in plum, rust, and orange.
 ---

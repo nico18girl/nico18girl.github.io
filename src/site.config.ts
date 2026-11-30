@@ -23,7 +23,8 @@ export const site = {
 
   // Top navigation. Add a page to src/pages/, then add a line here to link to it.
   nav: [
-    { label: "Work", href: "/work" },
+    { label: "Films", href: "/work" },
+    { label: "Photographs", href: "/photographs" },
     { label: "About", href: "/about" },
   ],
 

@@ -45,11 +45,13 @@ const share = await getImage({ src: p.cover, width: 1200, height: 630, format: "
             <iframe
               src={p.video}
               title={`${p.title} — video`}
-              allow="fullscreen; picture-in-picture"
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               allowfullscreen
               loading="lazy"
             />
           </div>
+        ) : p.previewVideo ? (
+          <video src={p.previewVideo} controls playsinline preload="metadata" style="width:100%" />
         ) : (
           <Image src={p.cover} alt={p.coverAlt} width={1800} loading="eager" />
         )
@@ -87,7 +89,7 @@ const share = await getImage({ src: p.cover, width: 1200, height: 630, format: "
     }
 
     <nav class="project-nav" aria-label="Project navigation">
-      <a href="/work">← All work</a>
+      <a href={/photo/i.test(p.category ?? "") ? "/photographs" : "/work"}>← Back to gallery</a>
       {next && <a href={workUrl(next)}>Next: {next.data.title} →</a>}
     </nav>
   </article>

@@ -10,7 +10,7 @@ const isCurrent = (href: string) => path.replace(/\/$/, "") === href || path.sta
   <div class="container header-inner">
     <a href="/" class="site-name">{site.name}</a>
     <nav aria-label="Main">
-      <ul class="nav-list"><li><a href="/">Films</a></li>
+      <ul class="nav-list">
         {
           site.nav.map((item) => (
             <li>
