@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { getWork, workUrl, workYear } from '../../lib/work';
+const films = (await getWork()).filter(w => w.data.video || w.data.previewVideo || /film|video/i.test(w.data.category ?? ''));
+---
+<BaseLayout title="Films">
+<section class="screening" data-screening>
+  <aside class="screening-list" aria-label="Films">
+    {films.map((w,i)=><a class="screening-choice" href={workUrl(w)} data-film={i}><Image src={w.data.cover} alt={w.data.coverAlt} width={480}/><span>{w.data.title} <small>{workYear(w)}</small></span></a>)}
+  </aside>
+  <div class="screening-stage">
+    <p data-prompt>Hover to preview · Click to watch</p>
+    {films.map((w,i)=><article data-screen={i} hidden>
+      <div class="screening-media">
+        <Image src={w.data.cover} alt={w.data.coverAlt} width={1600}/>
+        {w.data.previewVideo ? <video data-source={w.data.previewVideo} muted loop playsinline preload="none"></video> : w.data.video ? <iframe data-source={w.data.video} title={`${w.data.title} preview`} allow="autoplay; encrypted-media" tabindex="-1"></iframe> : null}
+      </div>
+      <div class="film-caption"><span>{w.data.title}</span><a href={workUrl(w)}>Watch film ↗</a></div>
+    </article>)}
+  </div>
+</section>
+</BaseLayout>
+<script>
+const root = document.querySelector('[data-screening]');
+if(root){
+ const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
+ const choices = [...root.querySelectorAll<HTMLAnchorElement>('[data-film]')];
+ let active = -1;
+ function show(i:number){
+  if(active===i)return;
+  active=i;
+  root?.querySelector<HTMLElement>('[data-prompt]')?.setAttribute('hidden','');
+  screens.forEach((screen,j)=>{
+   screen.hidden=j!==i;
+   const video=screen.querySelector('video');
+   const frame=screen.querySelector('iframe');
+   if(video){if(j===i){video.src=video.dataset.source ?? '';video.muted=true;video.play().catch(()=>{});}else{video.pause();video.removeAttribute('src');video.load();}}
+   if(frame){if(j===i){const url=new URL(frame.dataset.source ?? '',location.href);url.searchParams.set('autoplay','1');url.searchParams.set('mute','1');url.searchParams.set('muted','1');url.searchParams.set('playsinline','1');url.searchParams.set('controls','0');frame.src=url.href;}else{frame.removeAttribute('src');}}
+  });
+ }
+ choices.forEach((a,i)=>{a.addEventListener('pointerenter',()=>show(i));a.addEventListener('focus',()=>show(i));});
+}
+</script>

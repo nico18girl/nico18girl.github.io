@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { getWork, workYear } from '../lib/work';
+const collections = (await getWork()).filter(w => /photo/i.test(w.data.category ?? ''));
+---
+<BaseLayout title="Photographs">
+<section class="photo-index">
+  <h1>Photographs</h1>
+  <div class="photo-covers">
+    {collections.map(w => <a href={`/photographs/${w.id}/`} class="photo-cover"><Image src={w.data.cover} alt={w.data.coverAlt} width={900}/><span>{w.data.title} <small>{workYear(w)}</small></span></a>)}
+  </div>
+  {collections.length === 0 && <p>Photographs coming soon.</p>}
+</section>
+</BaseLayout>
