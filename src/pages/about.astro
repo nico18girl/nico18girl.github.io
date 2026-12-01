@@ -5,6 +5,10 @@ import { getEntry, render } from "astro:content";
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
+import onSet from "../assets/about/on-set.webp";
+import collaboration from "../assets/about/collaboration.webp";
+import alternate from "../assets/about/on-set-alt.webp";
+const photos = [{image:onSet,alt:"Working beside a camera and lighting setup",caption:"On set"},{image:collaboration,alt:"Collaborating on a food video shoot",caption:"Content production"},{image:alternate,alt:"Behind the scenes beside production equipment",caption:"Life in production"}];
 const entry = await getEntry("pages", "about");
 if (!entry) throw new Error("Missing src/content/pages/about.md");
 const p = entry.data;
@@ -27,4 +31,17 @@ const { Content } = await render(entry);
       )
     }
   </div>
+  <section class="container bts" aria-labelledby="bts-title">
+    <p class="editorial-kicker">02 / Life on set</p>
+    <div class="bts-heading"><h2 id="bts-title">Behind the scenes.</h2><div><button type="button" data-bts-prev aria-label="Previous photos">←</button><button type="button" data-bts-next aria-label="Next photos">→</button></div></div>
+    <p>A glimpse into the people, places and process behind the work.</p>
+    <div class="bts-track" tabindex="0" aria-label="Behind the scenes photographs">
+      {photos.map(p => <figure><Image src={p.image} alt={p.alt} width={800}/><figcaption>{p.caption}</figcaption></figure>)}
+    </div>
+  </section>
 </BaseLayout>
+<script>
+ const track = document.querySelector('.bts-track');
+ document.querySelector('[data-bts-prev]')?.addEventListener('click',()=>track?.scrollBy({left:-300,behavior:'smooth'}));
+ document.querySelector('[data-bts-next]')?.addEventListener('click',()=>track?.scrollBy({left:300,behavior:'smooth'}));
+</script>

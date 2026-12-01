@@ -1,16 +1,21 @@
 ---
 title: About
-description: About Nicollette Dunn — who I am and what I make.
-portrait: ../../assets/about/portrait.jpg
-portraitAlt: A placeholder illustration of tall arches in plum, rust, and orange.
+description: About Nicollette Dunn — production and visual storytelling.
+portrait: ../../assets/about/headshot.webp
+portraitAlt: Nicollette outdoors in front of a buffalo sculpture.
 ---
+I'm an aspiring film and television producer and visual storyteller based in Colorado. I'm a senior at the University of Colorado Boulder studying Immersive Media Practices, with minors in Business and Creative Technology and Design.
 
-Nicollette Dunn is an aspiring film producer and media creator based in Colorado, studying Immersive Media Practices at the University of Colorado Boulder.
+I'm drawn to the collaborative process of bringing stories to life, from the first idea to the final edit. My goal is to build a career in narrative film and television production.
 
-## Focus
+## Selected experience
 
-Film and television production, visual storytelling, and narrative filmmaking.
+**Ventana Productions — Washington, D.C.**  
+Production internship · Studio and field production, social media content and on-set support.
 
-## Experience
+**Denver Broncos — Colorado**  
+AV and video production experience.
 
-Production experience includes Ventana Productions in Washington, D.C., and AV and video production with the Denver Broncos.
+## Let's connect
+
+Interested in production opportunities, creative collaborations and new stories.

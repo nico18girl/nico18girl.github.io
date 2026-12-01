@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { Image } from 'astro:assets';
 import { getWork, workUrl, workYear } from '../../lib/work';
-const films = (await getWork()).filter(w => w.data.video || w.data.previewVideo || /film|video/i.test(w.data.category ?? ''));
+const films = (await getWork()).filter(w => !/social media|social content|reels|tiktok|photo/i.test(w.data.category ?? '') && (w.data.video || w.data.previewVideo || /film|video/i.test(w.data.category ?? '')));
 ---
 <BaseLayout title="Films">
 <section class="screening" data-screening>

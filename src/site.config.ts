@@ -25,6 +25,7 @@ export const site = {
   nav: [
     { label: "Films", href: "/work" },
     { label: "Photographs", href: "/photographs" },
+    { label: "Social Media", href: "/social-media" },
     { label: "About", href: "/about" },
   ],
 
