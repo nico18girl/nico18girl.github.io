@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { getWork, workYear } from '../../lib/work';
+export async function getStaticPaths(){
+ return (await getWork()).filter(w => /photo/i.test(w.data.category ?? '')).map(entry => ({params:{slug:entry.id},props:{entry}}));
+}
+const {entry} = Astro.props;
+const p = entry.data;
+const {Content} = await render(entry);
+const frames = [{image:p.cover,alt:p.coverAlt,caption:undefined},...p.gallery.filter(g=>g.image.src!==p.cover.src)];
+---
+<BaseLayout title={p.title} description={p.description}>
+<article class="photo-story" data-photo-story>
+ <a class="photo-back" href="/photographs/">← All photographs</a>
+ <div class="photo-stage">
+ {frames.map((f,i)=><figure data-photo-frame hidden={i!==0}><Image src={f.image} alt={f.alt} width={1800} loading={i===0?'eager':'lazy'}/>{f.caption && <figcaption>{f.caption}</figcaption>}</figure>)}
+ </div>
+ <div class="photo-controls"><button type="button" data-photo-prev aria-label="Previous photograph">←</button><span data-photo-count aria-live="polite">01 / {String(frames.length).padStart(2,'0')}</span><button type="button" data-photo-next aria-label="Next photograph">→</button></div>
+ <div class="photo-thumbs">{frames.map((f,i)=><button type="button" data-photo-thumb={i} aria-label={`Show photograph ${i+1}`} aria-pressed={i===0?'true':'false'}><Image src={f.image} alt={f.alt} width={180}/></button>)}</div>
+ <div class="photo-description"><small>{workYear(entry)} · Photography</small><h1>{p.title}</h1><p>{p.description}</p><div class="prose"><Content/></div></div>
+</article>
+</BaseLayout>
+<script>
+const root=document.querySelector<HTMLElement>('[data-photo-story]');
+if(root){
+ const frames=[...root.querySelectorAll<HTMLElement>('[data-photo-frame]')];
+ const thumbs=[...root.querySelectorAll<HTMLButtonElement>('[data-photo-thumb]')];
+ const count=root.querySelector<HTMLElement>('[data-photo-count]');
+ let current=0;
+ function show(i:number){current=(i+frames.length)%frames.length;frames.forEach((f,j)=>f.hidden=j!==current);thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===current)));if(count)count.textContent=`${String(current+1).padStart(2,'0')} / ${String(frames.length).padStart(2,'0')}`;}
+ root.querySelector('[data-photo-prev]')?.addEventListener('click',()=>show(current-1));
+ root.querySelector('[data-photo-next]')?.addEventListener('click',()=>show(current+1));
+ thumbs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;if(e.key==='ArrowLeft')show(current-1);if(e.key==='ArrowRight')show(current+1);});
+}
+</script>

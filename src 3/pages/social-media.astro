@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { getWork, workUrl, workYear } from '../lib/work';
+const posts = (await getWork()).filter(w => /social media|social content|reels|tiktok/i.test(w.data.category ?? ''));
+---
+<BaseLayout title="Social Media">
+<section class="social-portfolio container">
+  <p class="editorial-kicker">Selected digital work</p>
+  <h1>Social media.</h1>
+  <p class="social-intro">Short-form storytelling, branded content and creative campaigns.</p>
+  <div class="social-grid">
+    {posts.map(w => <article>
+      <a class="social-cover" href={workUrl(w)}>
+        <Image src={w.data.cover} alt={w.data.coverAlt} width={600}/>
+        {w.data.previewVideo && <video src={w.data.previewVideo} muted loop playsinline preload="none" aria-label={`${w.data.title} preview`}></video>}
+        <span class="social-play" aria-hidden="true">↗</span>
+      </a>
+      <div class="social-meta"><h2><a href={workUrl(w)}>{w.data.title}</a></h2><small>{workYear(w)}</small></div>
+      <p>{w.data.description}</p>
+    </article>)}
+  </div>
+  {posts.length === 0 && <p class="social-empty">Selected social media projects coming soon.</p>}
+</section>
+</BaseLayout>
+<script>
+ document.querySelectorAll<HTMLAnchorElement>('.social-cover').forEach(card=>{
+  const video=card.querySelector('video');
+  if(!video)return;
+  const play=()=>{video.muted=true;video.play().then(()=>card.classList.add('playing')).catch(()=>{});};
+  const stop=()=>{video.pause();card.classList.remove('playing');};
+  card.addEventListener('pointerenter',play);card.addEventListener('pointerleave',stop);card.addEventListener('focus',play);card.addEventListener('blur',stop);
+ });
+</script>
