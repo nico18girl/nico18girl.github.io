@@ -1,47 +1,60 @@
 ---
-// The About page. The words live in src/content/pages/about.md —
-// edit that file, not this one.
-import { getEntry, render } from "astro:content";
-import { Image } from "astro:assets";
-import BaseLayout from "../layouts/BaseLayout.astro";
-
-import onSet from "../assets/about/on-set.webp";
-import collaboration from "../assets/about/collaboration.webp";
-import alternate from "../assets/about/on-set-alt.webp";
-const photos = [{image:onSet,alt:"Working beside a camera and lighting setup",caption:"On set"},{image:collaboration,alt:"Collaborating on a food video shoot",caption:"Content production"},{image:alternate,alt:"Behind the scenes beside production equipment",caption:"Life in production"}];
-const entry = await getEntry("pages", "about");
-if (!entry) throw new Error("Missing src/content/pages/about.md");
-const p = entry.data;
-const { Content } = await render(entry);
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import headshot from '../assets/about/headshot.webp';
+const media = '/about-media/';
+const items = [
+ {file:'la-tingeria-1.webp', caption:'Behind the scenes with Signature Dish DC, creating social media content for La Tingeria.'},
+ {file:'la-tingeria-2.webp', caption:'Capturing La Tingeria’s signature dishes for a social media campaign.'},
+ {file:'la-tingeria-3.webp', caption:'Collaborating on food styling and content production for Signature Dish DC.'},
+ {file:'crew.webp', caption:'Behind the scenes with the Signature Dish DC production crew during a restaurant shoot.'},
+ {file:'podcast.webp', caption:'A look inside one of the many podcast productions I assisted with during my internship at Ventana Productions.'},
+ {file:'signature-dish.mp4', caption:'Stepping in front of the camera as on-screen talent for Signature Dish DC.'},
+ {file:'ventana-set.mp4', caption:'Behind the scenes assisting on another production shoot with Ventana Productions.'},
+];
 ---
-
-<BaseLayout title={p.title} description={p.description}>
-  <div class="container section about editorial-about">
-    <div class="about-text">
-      <p class="editorial-kicker">01 / Behind the lens</p><h1 class="page-title">Nicollette<br/>Dunn<span>.</span></h1><p class="editorial-kicker">Film · Production · Visual storytelling</p>
-      <div class="prose">
-        <Content />
-      </div>
+<BaseLayout title="About" description="Nicollette Dunn — aspiring film producer and media creator.">
+ <div class="container section about editorial-about">
+  <div class="about-text">
+   <p class="editorial-kicker">01 / About me</p>
+   <h1 class="page-title">Nicollette<br/>Dunn<span>.</span></h1>
+   <p class="editorial-kicker">Aspiring film producer &amp; media creator</p>
+   <div class="prose">
+    <p>I am a senior at the University of Colorado Boulder studying Immersive Media Practices. I am graduating in May 2027 and am open to work opportunities in film, television, and media production.</p>
+    <p class="availability"><span aria-hidden="true"></span> Open to work · May 2027 graduate</p>
+    <h2>Selected experience</h2>
+    <p><strong>Ventana Productions</strong><br/>Washington, D.C.<br/>Internship</p>
+    <h2>Let's connect</h2>
+    <div class="contact-links">
+     <a href="https://www.linkedin.com/in/nicollette-dunn-9b4775295/" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
+     <a href="mailto:Nico18girl@outlook.com">Nico18girl@outlook.com <span>↗</span></a>
+     <a href="tel:+13038097235">303-809-7235 <span>↗</span></a>
+     <a href={`${media}resume.pdf`} target="_blank" rel="noopener">View résumé (PDF) <span>↗</span></a>
     </div>
-    {
-      p.portrait && (
-        <div class="about-portrait">
-          <Image src={p.portrait} alt={p.portraitAlt ?? ""} width={900} />
-        </div>
-      )
-    }
+   </div>
   </div>
-  <section class="container bts" aria-labelledby="bts-title">
-    <p class="editorial-kicker">02 / Life on set</p>
-    <div class="bts-heading"><h2 id="bts-title">Behind the scenes.</h2><div><button type="button" data-bts-prev aria-label="Previous photos">←</button><button type="button" data-bts-next aria-label="Next photos">→</button></div></div>
-    <p>A glimpse into the people, places and process behind the work.</p>
-    <div class="bts-track" tabindex="0" aria-label="Behind the scenes photographs">
-      {photos.map(p => <figure><Image src={p.image} alt={p.alt} width={800}/><figcaption>{p.caption}</figcaption></figure>)}
-    </div>
-  </section>
+  <div class="about-portrait"><Image src={headshot} alt="Nicollette outdoors in front of a buffalo sculpture" width={900}/></div>
+ </div>
+ <section class="container bts" aria-labelledby="bts-title">
+  <p class="editorial-kicker">02 / Life on set</p>
+  <div class="bts-heading"><h2 id="bts-title">Behind the scenes.</h2><div class="arrows"><button type="button" data-prev aria-label="Previous items">←</button><button type="button" data-next aria-label="Next items">→</button></div></div>
+  <p>A glimpse into my life on set.</p>
+  <div class="bts-track" tabindex="0" aria-label="Behind the scenes gallery">
+   {items.map(item => <figure>{item.file.endsWith('.mp4') ? <video src={`${media}${item.file}`} controls playsinline preload="metadata" aria-label={item.caption}></video> : <button class="photo-button" type="button" data-photo={`${media}${item.file}`} data-caption={item.caption} aria-label={`Enlarge photo: ${item.caption}`}><img src={`${media}${item.file}`} alt={item.caption} loading="lazy"/></button>}<figcaption>{item.caption}</figcaption></figure>)}
+  </div>
+ </section>
+ <dialog class="photo-dialog" aria-label="Enlarged photograph"><button type="button" data-close aria-label="Close photograph">×</button><img alt=""/><p></p></dialog>
 </BaseLayout>
+<style>
+ .availability{display:flex;align-items:center;gap:8px;font-size:12px}.availability span{width:8px;height:8px;border-radius:50%;background:#36844d;flex-shrink:0}.contact-links{display:grid}.contact-links a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.arrows{display:flex;gap:8px}.photo-button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}.bts-track video{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#111}.bts-track figcaption{text-transform:none;letter-spacing:0;font-size:13px;line-height:1.5}.photo-dialog{position:fixed;inset:0;margin:auto;width:min(94vw,1000px);max-height:94vh;padding:20px;background:white;color:#111;border:0;overflow:auto}.photo-dialog::backdrop{background:#000b}.photo-dialog img{width:100%;max-height:75vh;object-fit:contain}.photo-dialog button{display:block;margin-left:auto;background:none;border:0;font-size:30px;cursor:pointer}.photo-dialog p{padding-top:10px}.editorial-about .about-portrait img{aspect-ratio:auto;object-fit:contain}
+</style>
 <script>
- const track = document.querySelector('.bts-track');
- document.querySelector('[data-bts-prev]')?.addEventListener('click',()=>track?.scrollBy({left:-300,behavior:'smooth'}));
- document.querySelector('[data-bts-next]')?.addEventListener('click',()=>track?.scrollBy({left:300,behavior:'smooth'}));
+ const track=document.querySelector<HTMLElement>('.bts-track');
+ const move=(direction:number)=>{const card=track?.querySelector('figure');track?.scrollBy({left:direction*((card?.getBoundingClientRect().width??300)+18),behavior:'smooth'});};
+ document.querySelector('[data-prev]')?.addEventListener('click',()=>move(-1));
+ document.querySelector('[data-next]')?.addEventListener('click',()=>move(1));
+ const dialog=document.querySelector<HTMLDialogElement>('.photo-dialog');
+ document.querySelectorAll<HTMLButtonElement>('[data-photo]').forEach(button=>button.addEventListener('click',()=>{const img=dialog?.querySelector('img');const caption=dialog?.querySelector('p');if(img){img.src=button.dataset.photo??'';img.alt=button.dataset.caption??'';}if(caption)caption.textContent=button.dataset.caption??'';dialog?.showModal();}));
+ dialog?.querySelector('[data-close]')?.addEventListener('click',()=>dialog.close());
+ dialog?.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
 </script>
