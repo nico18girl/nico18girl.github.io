@@ -1,34 +1,63 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Image } from 'astro:assets';
-import { getWork, workUrl, workYear } from '../lib/work';
-const posts = (await getWork()).filter(w => /social media|social content|reels|tiktok/i.test(w.data.category ?? ''));
+const posts = [
+  {
+    "id": "podBogyITYU",
+    "title": "La Tingeria",
+    "company": "Signature Dish DC × Ventana Productions",
+    "description": "Helped produce a short-form social media video in collaboration with Signature Dish DC, showcasing La Tingeria’s unique food offerings through engaging visual storytelling."
+  },
+  {
+    "id": "HNcpfghil-4",
+    "title": "Rose Ave Bakery — Brand Spotlight",
+    "company": "Signature Dish DC × Ventana Productions",
+    "description": "Produced in collaboration with Signature Dish DC during my internship at Ventana Productions, this video highlights Rose Ave Bakery’s unique offerings and personality through short-form storytelling designed to connect with local audiences."
+  },
+  {
+    "id": "6glWk6PVM30",
+    "title": "Rose Ave Bakery — Pastry Spotlight",
+    "company": "Signature Dish DC × Ventana Productions",
+    "description": "Created as part of a Signature Dish DC social media series during my internship at Ventana Productions, this video showcases Rose Ave Bakery’s distinctive pastries and local presence in Washington, D.C."
+  },
+  {
+    "id": "gHj2H1_-xgk",
+    "title": "Eclectic — Event Promotion",
+    "company": "Student Creative Competition",
+    "description": "Created for a student competition focused on developing engaging social media content for Eclectic. My team collaborated on the creative concept and production, bringing the brand’s event to life through short-form video."
+  },
+  {
+    "id": "8u-CC_p0Bwg",
+    "title": "Ventana Productions — Social Content",
+    "company": "Ventana Productions",
+    "description": "The first social media video I created during my internship at Ventana Productions in Washington, D.C. It generated strong audience engagement and set the tone for the content I continued to create throughout my internship."
+  },
+  {
+    "id": "W4wL0-7U6Xc",
+    "title": "Behind the Scenes — World Bank",
+    "company": "Ventana Productions",
+    "description": "Created behind-the-scenes social media content for Ventana Productions during a production shoot at the World Bank in Washington, D.C., highlighting the production process, on-set atmosphere and teamwork behind a professional shoot."
+  }
+];
 ---
 <BaseLayout title="Social Media">
 <section class="social-portfolio container">
-  <p class="editorial-kicker">Selected digital work</p>
-  <h1>Social media.</h1>
-  <p class="social-intro">Short-form storytelling, branded content and creative campaigns.</p>
-  <div class="social-grid">
-    {posts.map(w => <article>
-      <a class="social-cover" href={workUrl(w)}>
-        <Image src={w.data.cover} alt={w.data.coverAlt} width={600}/>
-        {w.data.previewVideo && <video src={w.data.previewVideo} muted loop playsinline preload="none" aria-label={`${w.data.title} preview`}></video>}
-        <span class="social-play" aria-hidden="true">↗</span>
-      </a>
-      <div class="social-meta"><h2><a href={workUrl(w)}>{w.data.title}</a></h2><small>{workYear(w)}</small></div>
-      <p>{w.data.description}</p>
-    </article>)}
-  </div>
-  {posts.length === 0 && <p class="social-empty">Selected social media projects coming soon.</p>}
+<p class="editorial-kicker">Selected digital work</p><h1>Social media.</h1><p class="social-intro">Short-form storytelling, branded content and creative campaigns.</p>
+<div class="shorts-grid">
+{posts.map(p=><article><button class="short-cover" data-id={p.id} data-title={p.title} data-description={p.description} data-company={p.company} aria-label={`Watch ${p.title}`}><img src={`https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`} alt="" loading="lazy"/><span class="play-mark">▶</span></button><h2>{p.title}</h2><p class="short-company">{p.company}</p>{p.description && <p>{p.description}</p>}</article>)}
+</div>
+<dialog id="short-player"><button class="close-player" aria-label="Close video">×</button><h2 id="short-title"></h2><div id="short-frame"></div><p id="short-company"></p><p id="short-description"></p><a id="short-link" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></dialog>
 </section>
 </BaseLayout>
+<style>
+.shorts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px;margin:35px auto 70px;max-width:1000px}.short-cover{position:relative;display:block;width:100%;aspect-ratio:9/16;background:#111;border:0;padding:0;overflow:hidden;cursor:pointer;color:white}.short-cover img{width:100%;height:100%;object-fit:cover;transition:transform .3s}.short-cover:hover img,.short-cover:focus-visible img{transform:scale(1.045)}.play-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;padding:13px 16px;background:#0006}.shorts-grid h2{font-size:13px;font-weight:500;margin:12px 0}.shorts-grid p{font-size:13px;line-height:1.55}.short-company,#short-company{font-size:11px!important;text-transform:uppercase;letter-spacing:.06em;color:#666}#short-description{font-size:13px;line-height:1.55;text-align:left}#short-player{border:0;background:#fff;color:#111;padding:24px;width:min(92vw,480px);max-height:94vh;overflow:auto;text-align:center}#short-player::backdrop{background:#000c}.close-player{float:right;background:none;border:0;font-size:28px;cursor:pointer}#short-title{font-size:15px;margin:10px 0 18px}#short-frame{width:min(100%,35vh);aspect-ratio:9/16;margin:auto}#short-frame :global(iframe){width:100%;height:100%;border:0}#short-link{display:inline-block;margin-top:15px;font-size:12px}@media(max-width:650px){.shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}
+</style>
 <script>
- document.querySelectorAll<HTMLAnchorElement>('.social-cover').forEach(card=>{
-  const video=card.querySelector('video');
-  if(!video)return;
-  const play=()=>{video.muted=true;video.play().then(()=>card.classList.add('playing')).catch(()=>{});};
-  const stop=()=>{video.pause();card.classList.remove('playing');};
-  card.addEventListener('pointerenter',play);card.addEventListener('pointerleave',stop);card.addEventListener('focus',play);card.addEventListener('blur',stop);
- });
+const dialog=document.querySelector<HTMLDialogElement>('#short-player');
+const frame=document.querySelector<HTMLElement>('#short-frame');
+const title=document.querySelector<HTMLElement>('#short-title');
+const link=document.querySelector<HTMLAnchorElement>('#short-link');
+if(dialog && frame && title && link){
+ document.querySelectorAll<HTMLButtonElement>('.short-cover').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.id; if(!id)return; title.textContent=button.dataset.title??'Video'; link.href=`https://www.youtube.com/shorts/${id}`; const description=dialog.querySelector('#short-description'); if(description)description.textContent=button.dataset.description??''; const company=dialog.querySelector('#short-company'); if(company)company.textContent=button.dataset.company??''; const player=document.createElement('iframe');player.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`;player.title=title.textContent;player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';player.allowFullscreen=true;frame.replaceChildren(player);dialog.showModal();}));
+ dialog.querySelector('.close-player')?.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>frame.replaceChildren());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+}
 </script>
