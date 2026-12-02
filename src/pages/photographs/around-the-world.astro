@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const photos = Array.from({length:8}, (_,i)=> `/around-the-world/${String(i+1).padStart(2,'0')}.webp`);
+---
+<BaseLayout title="Photographs">
+<section class="reflection" data-reflection>
+<a href="/photographs/" class="back">← All photography projects</a>
+<h1>Around the World</h1>
+<p class="intro"><strong>Travel, Landscape &amp; Lifestyle Photography</strong></p><p class="intro">A personal photography collection capturing the beauty of different destinations, from breathtaking landscapes and vibrant architecture to local cuisine and everyday moments. Through my lens, I explore the world from different perspectives, finding inspiration in color, culture, nature, and the little details that make each place unique.</p>
+<div class="gallery">{photos.map((src,i)=><button type="button" data-photo={i} aria-label={`Enlarge photograph ${i+1}`}><img src={src} alt={`Around the World — photograph ${i+1}`} loading="lazy" /></button>)}</div>
+<dialog><button class="close" aria-label="Close photograph">Close ×</button><div class="viewer"><button data-prev aria-label="Previous photograph">‹</button><img alt=""/><button data-next aria-label="Next photograph">›</button></div><p class="count" aria-live="polite"></p></dialog>
+</section>
+</BaseLayout>
+<script>
+const root=document.querySelector('[data-reflection]');
+if(root){
+ const dialog=root.querySelector('dialog')!;
+ const items=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-photo]'));
+ const image=dialog.querySelector('img')!;
+ let current=0;
+ function show(i:number){current=(i+items.length)%items.length;const source=items[current].querySelector('img')!;image.src=source.src;image.alt=source.alt;dialog.querySelector('.count')!.textContent=`${current+1} / ${items.length}`;}
+ items.forEach((b,i)=>b.addEventListener('click',()=>{show(i);dialog.showModal();}));
+ dialog.querySelector('.close')?.addEventListener('click',()=>dialog.close());
+ dialog.querySelector('[data-prev]')?.addEventListener('click',()=>show(current-1));
+ dialog.querySelector('[data-next]')?.addEventListener('click',()=>show(current+1));
+ dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(current-1);if(e.key==='ArrowRight')show(current+1);});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+}
+</script>
+<style>
+.reflection{max-width:1200px;margin:0 auto;padding:48px 24px 72px;color:#111;background:#fff}.back{display:inline-block;margin-bottom:24px;color:inherit}.reflection h1{font-size:clamp(28px,4vw,48px);margin:0 0 28px}.reflection h2{font-size:26px;margin:0 0 12px}.intro{max-width:760px;line-height:1.7;margin:0 0 36px}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}.gallery button{padding:0;border:0;background:none;cursor:zoom-in;width:100%}.gallery img{display:block;width:100%;height:auto}.gallery button:hover{opacity:.85}dialog{position:fixed;max-width:96vw;width:1100px;max-height:96vh;background:#111;color:white;border:0;padding:16px;margin:auto}dialog::backdrop{background:#000d}.viewer{display:flex;align-items:center;justify-content:center;gap:8px}.viewer img{max-width:calc(100% - 88px);max-height:76vh;object-fit:contain}.viewer button,.close{background:none;color:white;border:0;cursor:pointer;padding:8px;font-size:28px}.close{display:block;margin-left:auto;font-size:16px}.count{text-align:center;margin:8px 0}@media(max-width:700px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.reflection{padding:24px 16px}}
+</style>
