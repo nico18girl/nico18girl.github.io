@@ -1,44 +1,36 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { Image } from 'astro:assets';
-import { getWork, workUrl, workYear } from '../../lib/work';
-const films = (await getWork()).filter(w => !/social media|social content|reels|tiktok|photo/i.test(w.data.category ?? '') && (w.data.video || w.data.previewVideo || /film|video/i.test(w.data.category ?? '')));
+const films = [
+ {id:'QAwfq21SJrw',title:'Karma',credit:'Class filmmaking challenge',description:'Every student received the same script and was required to use it without changes or additions. The challenge was to transform identical dialogue into a unique story through creative interpretation and visual storytelling. The result was Karma.'},
+ {id:'dOlnS2T5i_o',title:'Demo Reel 2022',credit:'2022',description:'A collection of my early filmmaking and video production work.'},
+ {id:'av8CSqSf8VI',title:'Karma Film',credit:'Film by Kate Hathway · Actress',description:'A film by Kate Hathway, in which I contributed as an actress.'}
+];
 ---
 <BaseLayout title="Films">
-<section class="screening" data-screening>
-  <aside class="screening-list" aria-label="Films">
-    {films.map((w,i)=><a class="screening-choice" href={workUrl(w)} data-film={i}><Image src={w.data.cover} alt={w.data.coverAlt} width={480}/><span>{w.data.title} <small>{workYear(w)}</small></span></a>)}
-  </aside>
-  <div class="screening-stage">
-    <p data-prompt>Hover to preview · Click to watch</p>
-    {films.map((w,i)=><article data-screen={i} hidden>
-      <div class="screening-media">
-        <Image src={w.data.cover} alt={w.data.coverAlt} width={1600}/>
-        {w.data.previewVideo ? <video data-source={w.data.previewVideo} muted loop playsinline preload="none"></video> : w.data.video ? <iframe data-source={w.data.video} title={`${w.data.title} preview`} allow="autoplay; encrypted-media" tabindex="-1"></iframe> : null}
-      </div>
-      <div class="film-caption"><span>{w.data.title}</span><a href={workUrl(w)}>Watch film ↗</a></div>
-    </article>)}
-  </div>
+<section class="film-page" data-films>
+ <aside class="film-list">
+  <button class="film-choice reel-choice" data-choice="reel"><span class="reel-thumb">2026 / 2027<br/>DEMO REEL<br/><small>COMING SOON</small></span><span>2026 / 2027 Demo Reel</span></button>
+  {films.map((film,i)=><button class="film-choice" data-choice={i}><img src={`https://i.ytimg.com/vi/${film.id}/hqdefault.jpg`} alt={film.title}/><span>{film.title}</span></button>)}
+ </aside>
+ <main class="film-stage">
+  <article data-panel="reel"><div class="reel-feature"><small>COMING SOON</small><h1>2026 / 2027<br/>DEMO REEL</h1><small>NICOLLETTE DUNN</small></div></article>
+  {films.map((film,i)=><article data-panel={i} hidden><div class="film-preview"><img src={`https://i.ytimg.com/vi/${film.id}/hqdefault.jpg`} alt=""/><iframe data-preview={film.id} title={`${film.title} preview`} allow="autoplay; encrypted-media" tabindex="-1"></iframe></div><div class="film-meta"><span>{film.title}</span><button data-watch={i}>Watch film ↗</button></div></article>)}
+ </main>
+ {films.map((film,i)=><dialog data-dialog={i}><button class="close-film" aria-label="Close film">Close ×</button><div class="film-player"><iframe data-player={film.id} title={film.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><h2>{film.title}</h2><p class="credit">{film.credit}</p><p>{film.description}</p><a href={`https://youtu.be/${film.id}`} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></dialog>)}
 </section>
 </BaseLayout>
 <script>
-const root = document.querySelector('[data-screening]');
+const root=document.querySelector('[data-films]');
 if(root){
- const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
- const choices = [...root.querySelectorAll<HTMLAnchorElement>('[data-film]')];
- let active = -1;
- function show(i:number){
-  if(active===i)return;
-  active=i;
-  root?.querySelector<HTMLElement>('[data-prompt]')?.setAttribute('hidden','');
-  screens.forEach((screen,j)=>{
-   screen.hidden=j!==i;
-   const video=screen.querySelector('video');
-   const frame=screen.querySelector('iframe');
-   if(video){if(j===i){video.src=video.dataset.source ?? '';video.muted=true;video.play().catch(()=>{});}else{video.pause();video.removeAttribute('src');video.load();}}
-   if(frame){if(j===i){const url=new URL(frame.dataset.source ?? '',location.href);url.searchParams.set('autoplay','1');url.searchParams.set('mute','1');url.searchParams.set('muted','1');url.searchParams.set('playsinline','1');url.searchParams.set('controls','0');frame.src=url.href;}else{frame.removeAttribute('src');}}
-  });
- }
- choices.forEach((a,i)=>{a.addEventListener('pointerenter',()=>show(i));a.addEventListener('focus',()=>show(i));});
+ const panels=[...root.querySelectorAll<HTMLElement>('[data-panel]')];
+ let active='reel';
+ function show(key:string){if(active===key)return;active=key;panels.forEach(p=>{const selected=p.dataset.panel===key;p.hidden=!selected;const f=p.querySelector('iframe');if(f){if(selected)f.src=`https://www.youtube-nocookie.com/embed/${f.dataset.preview}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${f.dataset.preview}`;else f.removeAttribute('src');}});}
+ function watch(key:string){const d=root?.querySelector<HTMLDialogElement>(`[data-dialog="${key}"]`);if(!d)return;root?.querySelectorAll('iframe[data-preview]').forEach(f=>f.removeAttribute('src'));active='';const f=d.querySelector('iframe');if(f)f.src=`https://www.youtube-nocookie.com/embed/${f.dataset.player}?autoplay=1&playsinline=1`;d.showModal();}
+ root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>{const k=b.dataset.choice!;b.addEventListener('pointerenter',()=>show(k));b.addEventListener('focus',()=>show(k));b.addEventListener('click',()=>{show(k);if(k!=='reel')watch(k);});});
+ root.querySelectorAll<HTMLButtonElement>('[data-watch]').forEach(b=>b.addEventListener('click',()=>watch(b.dataset.watch!)));
+ root.querySelectorAll<HTMLDialogElement>('dialog').forEach(d=>{d.querySelector('.close-film')?.addEventListener('click',()=>d.close());d.addEventListener('close',()=>{d.querySelector('iframe')?.removeAttribute('src');show(d.dataset.dialog!);});});
 }
 </script>
+<style>
+.film-page{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);gap:clamp(24px,7vw,110px);max-width:1400px;margin:5vh auto;padding:24px 5vw;color:#111}.film-list{display:grid;gap:22px;align-content:start}.film-choice{display:grid;gap:7px;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:12px}.film-choice img,.reel-thumb{width:100%;aspect-ratio:16/9;object-fit:cover}.reel-thumb,.reel-feature{background:#080808;color:white;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px}.reel-thumb{font-size:14px}.reel-thumb small,.reel-feature small{letter-spacing:.15em;color:#bbb;font-size:10px}.reel-feature{aspect-ratio:16/9;gap:20px}.reel-feature h1{font-size:clamp(20px,4vw,64px);font-weight:400;line-height:1.1;margin:0}.film-stage{align-self:center}.film-preview,.film-player{position:relative;aspect-ratio:16/9;background:#000}.film-preview img,.film-preview iframe,.film-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}.film-preview iframe{pointer-events:none}.film-preview iframe:not([src]){display:none}.film-meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px}.film-meta button,.close-film{background:none;border:0;cursor:pointer;font:inherit;color:inherit}.film-page dialog{width:min(900px,92vw);max-height:90vh;overflow:auto;background:white;color:#111;border:0;padding:24px}.film-page dialog::backdrop{background:#000b}.close-film{display:block;margin:0 0 12px auto}.film-page dialog h2{margin:18px 0 6px}.credit{font-size:12px;color:#555}.film-page dialog p{line-height:1.5}.film-page [hidden]{display:none!important}@media(max-width:650px){.film-page{display:flex;flex-direction:column-reverse;gap:24px}.film-list{grid-template-columns:repeat(2,minmax(0,1fr))}.film-stage{width:100%}}
+</style>
