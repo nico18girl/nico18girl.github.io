@@ -1,4 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout><section class="black-landing" aria-label="Portfolio home"></section></BaseLayout>
+<BaseLayout>
+  <section class="black-landing" aria-label="Portfolio home">
+    <img class="brand-logo" src="/doneanddunn-logo.webp" alt="DoneandDunn — film camera logo" width="1470" height="291" fetchpriority="high" />
+  </section>
+</BaseLayout>
+<style>
+  .black-landing { position: relative; min-height: 100svh; background: #000; }
+  .brand-logo { position: absolute; top: 23%; left: 50%; transform: translate(-50%,-50%); width: min(76vw, 850px); height: auto; display: block; }
+  @media (max-width: 650px) { .brand-logo { top: 28%; width: 88vw; } }
+</style>
