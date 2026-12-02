@@ -12,9 +12,10 @@ const films = [
 <section class="film-page" data-films>
  <aside class="film-list">
   <button class="film-choice reel-choice" data-choice="reel"><span class="reel-thumb">2026 / 2027<br/>DEMO REEL<br/><small>COMING SOON</small></span><span>2026 / 2027 Demo Reel</span></button>
-  {films.map((film,i)=><button class="film-choice" data-choice={i}><img src={`https://i.ytimg.com/vi/${film.id}/hqdefault.jpg`} alt={film.title}/><span>{film.title}</span></button>)}
+  {films.map((film,i)=><Fragment><button class="film-choice" data-choice={i}><img src={`https://i.ytimg.com/vi/${film.id}/hqdefault.jpg`} alt={film.title}/><span>{film.title}</span></button>{i === 0 && <button class="film-choice" data-choice="denver"><span class="reel-thumb">DOWNTOWN DENVER<br/><small>COMING SOON</small></span><span>Downtown Denver Projection Mapping</span></button>}</Fragment>)}
  </aside>
  <main class="film-stage">
+  <article data-panel="denver" hidden><div class="reel-feature"><small>COMING SOON</small><h1>DOWNTOWN DENVER<br/>PROJECTION MAPPING</h1><small>2026 · ADOBE AFTER EFFECTS</small></div><h2>Downtown Denver Projection Mapping | 2026</h2><p class="credit">Animation &amp; Motion Graphics — Adobe After Effects</p><p>A large-scale projection mapping project inspired by Colorado’s skiing culture, created entirely in Adobe After Effects.</p></article>
   <article data-panel="reel"><div class="reel-feature"><small>COMING SOON</small><h1>2026 / 2027<br/>DEMO REEL</h1><small>NICOLLETTE DUNN</small></div></article>
   {films.map((film,i)=><article data-panel={i} hidden><div class="film-preview"><img src={`https://i.ytimg.com/vi/${film.id}/hqdefault.jpg`} alt=""/><iframe data-preview={film.id} title={`${film.title} preview`} allow="autoplay; encrypted-media" tabindex="-1"></iframe></div><div class="film-meta"><span>{film.title}</span><button data-watch={i}>Watch film ↗</button></div></article>)}
  </main>
@@ -28,7 +29,7 @@ if(root){
  let active='reel';
  function show(key:string){if(active===key)return;active=key;panels.forEach(p=>{const selected=p.dataset.panel===key;p.hidden=!selected;const f=p.querySelector('iframe');if(f){if(selected)f.src=`https://www.youtube-nocookie.com/embed/${f.dataset.preview}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${f.dataset.preview}`;else f.removeAttribute('src');}});}
  function watch(key:string){const d=root?.querySelector<HTMLDialogElement>(`[data-dialog="${key}"]`);if(!d)return;root?.querySelectorAll('iframe[data-preview]').forEach(f=>f.removeAttribute('src'));active='';const f=d.querySelector('iframe');if(f)f.src=`https://www.youtube-nocookie.com/embed/${f.dataset.player}?autoplay=1&playsinline=1`;d.showModal();}
- root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>{const k=b.dataset.choice!;b.addEventListener('pointerenter',()=>show(k));b.addEventListener('focus',()=>show(k));b.addEventListener('click',()=>{show(k);if(k!=='reel')watch(k);});});
+ root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>{const k=b.dataset.choice!;b.addEventListener('pointerenter',()=>show(k));b.addEventListener('focus',()=>show(k));b.addEventListener('click',()=>{show(k);if(k!=='reel' && k!=='denver')watch(k);});});
  root.querySelectorAll<HTMLButtonElement>('[data-watch]').forEach(b=>b.addEventListener('click',()=>watch(b.dataset.watch!)));
  root.querySelectorAll<HTMLDialogElement>('dialog').forEach(d=>{d.querySelector('.close-film')?.addEventListener('click',()=>d.close());d.addEventListener('close',()=>{d.querySelector('iframe')?.removeAttribute('src');show(d.dataset.dialog!);});});
 }
