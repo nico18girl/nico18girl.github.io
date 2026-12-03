@@ -12,7 +12,7 @@ interface Props {
   ogImage?: string; // the picture shown when this page is shared
 }
 
-const { title, description = "", ogImage = "/doneanddunn-preview.jpg" } = Astro.props;
+const { title, description = "", ogImage = "/doneanddunn-share.jpg" } = Astro.props;
 
 const fullTitle = title ? `${title} — ${site.name}` : "DoneAndDunn";
 
@@ -39,6 +39,8 @@ const ogImageUrl = new URL(ogImage, publicSite).href;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
