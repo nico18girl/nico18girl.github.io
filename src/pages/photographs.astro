@@ -1,5 +1,5 @@
 ---
-const rows=[{title:'Self-Reflection',slug:'self-reflection',images:[3,1,5,8,12,16,20].map(n=>`/self-reflection/${String(n).padStart(2,'0')}.jpg`)},{title:'Around the World',slug:'around-the-world',images:[2,6,5,4,1,3,7,8].map(n=>`/around-the-world/${String(n).padStart(2,'0')}.webp`)}];
+const rows=[{title:'Self-Reflection',slug:'self-reflection',images:[3,1,5,8,12,16,20].map(n=>`/self-reflection/${String(n).padStart(2,'0')}.jpg`)},{title:'Self-Reflection',slug:'self-reflection',images:[2,4,6,7,9,10,11,13,14,15,17,18,19].map(n=>`/self-reflection/${String(n).padStart(2,'0')}.jpg`)}];
 ---
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Photographs — Nicollette Dunn</title></head><body><main>
 {rows.map((r,i)=><><section class="strip" aria-label={r.title}>{r.images.map((src,j)=><a href={`/photographs/${r.slug}/?photo=${Number(src.match(/(\d+)\./)?.[1]||1)}`}><img src={src} alt={`${r.title} photograph ${j+1}`}/><span>{r.title}</span></a>)}</section>{i===0&&<nav><a href="/">NICOLLETTE DUNN</a><a href="/work/">FILMS</a><a class="active" href="/photographs/">PHOTOGRAPHS</a><a href="/social-media/">SOCIAL MEDIA</a><a href="/about/">ABOUT</a></nav>}</>)}
